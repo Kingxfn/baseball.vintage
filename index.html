@@ -103,6 +103,7 @@ el.innerHTML='<div class="frame"><div class="top"><span>'+c.y+'</span><span>'+RA
 el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');
 }
 function say(h){$('msg').innerHTML=h}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 function hex(s){return Array.prototype.map.call(new TextEncoder().encode(s),function(b){return b.toString(16).padStart(2,'0')}).join('')}
 async function connect(){
 if(!window.ethereum){say('No wallet found. Open this page in a wallet browser or install a wallet extension.');return}
@@ -114,19 +115,22 @@ catch(e){if(e&&e.code===4902){await window.ethereum.request({method:'wallet_addE
 $('wal').textContent='Connected: '+acct.slice(0,6)+'…'+acct.slice(-4)+' on Base';
 $('conn').textContent='Connected';
 $('stamp').disabled=!cur;
-}catch(e){say('Connection cancelled. Press Connect wallet to try again.')}
+}catch(e){say('Connection failed: '+esc((e&&(e.shortMessage||e.message))||'cancelled')+' (code '+(e&&e.code)+')')}
 }
 async function stamp(){
 if(!cur||busy)return;
 if(!acct){await connect();if(!acct)return}
 busy=true;$('stamp').disabled=true;say('Confirm the transaction in your wallet…');
 try{
+var cid=await window.ethereum.request({method:'eth_chainId'});
+if(cid!=='0x2105'){await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x2105'}]})}
 var body=JSON.stringify({app:'baseball.vintage',n:cur.n,y:cur.y,r:RAR[cur.r],id:cur.s});
 var h=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:acct,to:acct,value:'0x0',data:'0x'+hex(body)+SUFFIX.slice(2)}]});
 say('Stamped. <a href="https://basescan.org/tx/'+h+'" target="_blank" rel="noopener">View transaction</a><br>Paste this hash into Check a transaction on the Base dashboard: '+h);
 var s=document.createElement('span');s.textContent=cur.n+' · '+cur.y;$('hist').appendChild(s);
 }catch(e){
-say(e&&e.code===4001?'Transaction rejected. Your card is still here, press Stamp on Base to retry.':'Stamp failed. Check that you have a little ETH on Base for the fee.');
+console.error(e);
+say(e&&e.code===4001?'Transaction rejected. Your card is still here, press Stamp on Base to retry.':'Stamp failed: '+esc((e&&(e.shortMessage||e.message))||'unknown error')+' (code '+(e&&e.code)+')');
 $('stamp').disabled=false;
 }
 busy=false;
