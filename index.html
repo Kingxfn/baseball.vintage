@@ -68,7 +68,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 <p id="msg" class="log">Cards are made from your wallet address plus a random roll, so no two packs match.</p>
 <div class="hist" id="hist" aria-label="Stamped cards"></div>
-<p class="note">Stamping sends a 0 ETH transaction to yourself on Base. You only pay the network fee. Builder code: bc_4al45bv7.</p>
+<p class="note">Stamping sends a 0 ETH transaction on Base. You only pay the network fee. Builder code: bc_4al45bv7.</p>
 </div>
 </section>
 </main>
@@ -125,7 +125,7 @@ try{
 var cid=await window.ethereum.request({method:'eth_chainId'});
 if(cid!=='0x2105'){await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x2105'}]})}
 var body=JSON.stringify({app:'baseball.vintage',n:cur.n,y:cur.y,r:RAR[cur.r],id:cur.s});
-var h=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:acct,to:acct,value:'0x0',data:'0x'+hex(body)+SUFFIX.slice(2)}]});
+var h=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:acct,to:'0x000000000000000000000000000000000000dEaD',value:'0x0',data:'0x'+hex(body)+SUFFIX.slice(2)}]});
 say('Stamped. <a href="https://basescan.org/tx/'+h+'" target="_blank" rel="noopener">View transaction</a><br>Paste this hash into Check a transaction on the Base dashboard: '+h);
 var s=document.createElement('span');s.textContent=cur.n+' · '+cur.y;$('hist').appendChild(s);
 }catch(e){
